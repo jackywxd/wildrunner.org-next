@@ -51,6 +51,7 @@
     "media:orphans:prod": "cross-env NODE_OPTIONS=--no-deprecation NODE_ENV=production tsx --env-file-if-exists=.env.local scripts/find-orphan-media.ts",
     "cleanup:staging": "cross-env NODE_OPTIONS=--no-deprecation CLOUDFLARE_ENV=staging NODE_ENV=production tsx --env-file-if-exists=.env.local scripts/cleanup-staging-test-data.ts",
     "sync:staging": "cross-env NODE_OPTIONS=--no-deprecation CLOUDFLARE_ENV=staging NODE_ENV=production tsx --env-file-if-exists=.env.local scripts/sync-prod-content-to-staging.ts",
+    "sync:staging:races": "cross-env NODE_OPTIONS=--no-deprecation CLOUDFLARE_ENV=staging NODE_ENV=production tsx --env-file-if-exists=.env.local scripts/sync-prod-races-to-staging.ts",
     "build:staging": "node scripts/with-env.mjs .env.staging opennextjs-cloudflare build --env staging",
     "deploy:staging": "pnpm run build:staging && node scripts/assert-no-secrets-in-bundle.mjs && node scripts/patch-assets-headers.mjs && cross-env CLOUDFLARE_ENV=staging node scripts/deploy-with-build-id.mjs --env staging",
     "plan:prod-migrations": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/plan-production-migrations.ts",

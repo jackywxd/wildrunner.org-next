@@ -59,7 +59,11 @@ function resolveBuildId() {
   const dirs = fs.existsSync(CACHE_DIR)
     ? fs
         .readdirSync(CACHE_DIR, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
+        // `__fetch/<buildId>/` is OpenNext's fetch cache, a sibling of the
+        // build's own directory and not a second build (populate-cache.js
+        // reads it that way). A local `deploy:staging` on 2026-12-16 was
+        // refused here because Payload's telemetry POST had been cached there.
+        .filter((entry) => entry.isDirectory() && entry.name !== "__fetch")
         .map((entry) => entry.name)
     : [];
 
