@@ -3,11 +3,13 @@ import Link from "@/components/i18n/locale-link";
 import { isAdminUser } from "@/access";
 import { FootprintMap } from "@/components/footprints/FootprintMap";
 import PageHeader from "@/components/page-header";
+import { PeriodFilter } from "@/components/riders/PeriodFilter";
 import { getCurrentUser } from "@/lib/auth";
 import { getClubTimelineRows } from "@/lib/content";
 import { buildFootprints } from "@/lib/footprints/footprints";
 import { currentLocale, getDictionary } from "@/lib/i18n/dictionary";
 import { getRaceCatalogueEvents } from "@/lib/races/catalogue-db";
+import { filterByPeriod, parsePeriod, periodYears, withPeriod } from "@/lib/riders/period";
 import { pageMetadata } from "@/lib/site-metadata";
 
 export const dynamic = "force-dynamic";
@@ -42,20 +44,30 @@ export async function generateMetadata() {
   });
 }
 
-export default async function FootprintsPage() {
+export default async function FootprintsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const t = await getDictionary();
-  const [rows, events, user] = await Promise.all([
+  const period = parsePeriod(await searchParams);
+  const [all, events, user] = await Promise.all([
     getClubTimelineRows({ media: false, posts: false }),
     getRaceCatalogueEvents(),
     getCurrentUser(),
   ]);
 
-  const { stops, unplaced } = buildFootprints(rows, events);
+  // 時間範圍 narrows the rows before they become stops, by the same rule as
+  // the timeline (`period.ts`), so the map and the rail agree on what
+  // "January 2025 to October 2026" contains.
+  const { stops, unplaced } = buildFootprints(filterByPeriod(all, period), events);
   const admin = isAdminUser(user);
 
   return (
     <div className="container max-w-4xl py-6 lg:py-10">
       <PageHeader title={t.footprints.title} description={t.footprints.pageDescription} />
+
+      <PeriodFilter path="/riders/footprints" period={period} years={periodYears(all)} />
 
       <FootprintMap
         stops={stops.map((stop) => ({
@@ -79,7 +91,7 @@ export default async function FootprintsPage() {
       />
 
       <div className="mt-10 print:hidden">
-        <Link className="text-sm text-muted-foreground hover:text-primary" href="/riders/timeline">
+        <Link className="text-sm text-muted-foreground hover:text-primary" href={withPeriod("/riders/timeline", period)}>
           {t.footprints.back}
         </Link>
       </div>
