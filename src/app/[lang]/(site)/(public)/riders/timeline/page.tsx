@@ -6,6 +6,7 @@ import {
   parseClubTimelineView,
 } from "@/components/riders/ClubTimelineViewTabs";
 import PageHeader from "@/components/page-header";
+import { PeriodFilter } from "@/components/riders/PeriodFilter";
 import { TimelineDriftProvider } from "@/components/riders/TimelineDrift";
 import { getClubTimelineRows } from "@/lib/content";
 import { getRaceCatalogueEvents } from "@/lib/races/catalogue-db";
@@ -17,6 +18,7 @@ import {
   catalogueForRows,
   clubTimelinePage,
 } from "@/lib/riders/club-timeline";
+import { filterByPeriod, parsePeriod, periodYears } from "@/lib/riders/period";
 
 export const dynamic = "force-dynamic";
 
@@ -57,10 +59,15 @@ export default async function ClubTimelinePage({
   const t = await getDictionary();
   const params = await searchParams;
   const view = parseClubTimelineView(params);
-  const [rows, events] = await Promise.all([
+  const period = parsePeriod(params);
+  const [all, events] = await Promise.all([
     getClubTimelineRows(),
     getRaceCatalogueEvents(),
   ]);
+  // `?from=YYYY-MM&to=YYYY-MM` — 時間範圍. Everything below, the lanes
+  // included, works on the narrowed list, and the scroll route narrows by the
+  // same rule (`period.ts`), so later pages never step outside it.
+  const rows = filterByPeriod(all, period);
 
   // `?at=<row key>` — the homepage map links to one race. That row may be
   // several pages down an infinite scroll, so the first page is stretched to
@@ -83,13 +90,21 @@ export default async function ClubTimelinePage({
           description={t.clubTimeline.pageDescription}
         />
 
-        <ClubTimelineViewTabs active={view} />
+        <ClubTimelineViewTabs active={view} period={period} />
+
+        <PeriodFilter
+          keep={view === "single" ? { view: "single" } : undefined}
+          path="/riders/timeline"
+          period={period}
+          years={periodYears(all)}
+        />
 
         <hr className="my-8 h-0 border-t-2 border-border" />
 
         <ClubTimelineFeed
           braid={braid}
           first={{ ...page, events: catalogueForRows(page.rows, events) }}
+          period={period}
         />
 
         <div className="mt-10 print:hidden">

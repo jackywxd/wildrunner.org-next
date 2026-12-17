@@ -3,6 +3,7 @@ import Link from "@/components/i18n/locale-link";
 import { TimelinePlayer } from "@/components/riders/TimelinePlayer";
 import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionary";
+import { withPeriod, type Period } from "@/lib/riders/period";
 
 export type ClubTimelineView = "braid" | "single";
 
@@ -26,11 +27,18 @@ export function parseClubTimelineView(
   return params.view === "single" ? "single" : "braid";
 }
 
-export async function ClubTimelineViewTabs({ active }: { active: ClubTimelineView }) {
+export async function ClubTimelineViewTabs({
+  active,
+  period = {},
+}: {
+  active: ClubTimelineView;
+  /** Carried by both tabs and by 足跡, so switching drawings keeps the range. */
+  period?: Period;
+}) {
   const t = await getDictionary();
   const tabs = [
-    { href: "/riders/timeline?view=single", label: t.clubTimeline.viewSingle, view: "single" as const },
-    { href: "/riders/timeline", label: t.clubTimeline.viewBraid, view: "braid" as const },
+    { href: withPeriod("/riders/timeline?view=single", period), label: t.clubTimeline.viewSingle, view: "single" as const },
+    { href: withPeriod("/riders/timeline", period), label: t.clubTimeline.viewBraid, view: "braid" as const },
   ];
 
   return (
@@ -65,7 +73,7 @@ export async function ClubTimelineViewTabs({ active }: { active: ClubTimelineVie
         <Link
           className="border border-border bg-background hit-area inline-flex min-h-9 items-center px-3 text-tag text-muted-foreground transition-colors hover:text-foreground"
           data-testid="club-timeline-footprints"
-          href="/riders/footprints"
+          href={withPeriod("/riders/footprints", period)}
         >
           {t.clubTimeline.footprints}
         </Link>

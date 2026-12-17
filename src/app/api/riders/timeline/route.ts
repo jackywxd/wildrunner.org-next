@@ -7,6 +7,7 @@ import {
   clubTimelinePage,
   type ClubCursor,
 } from "@/lib/riders/club-timeline";
+import { filterByPeriod, parsePeriod } from "@/lib/riders/period";
 import { getRaceCatalogueEvents } from "@/lib/races/catalogue-db";
 
 /**
@@ -16,7 +17,8 @@ import { getRaceCatalogueEvents } from "@/lib/races/catalogue-db";
  * (`/api/gallery/wall`) rather than invented: it accepts a cursor and nothing
  * else, and it can never return anything the page would not already have
  * sent, because it runs the exact same `getClubTimelineRows()` over the exact
- * same inputs.
+ * same inputs — `from`/`to` included, narrowed by the same `filterByPeriod`
+ * the page uses, so a cursor is always placed within the list it came from.
  *
  * IT SHIPS THE CATALOGUE ENTRIES ITS OWN ROWS NEED. A row carries an event id
  * and a distance id; the badge and the race's Chinese name come from
@@ -68,7 +70,11 @@ export async function GET(request: Request) {
     getRaceCatalogueEvents(),
   ]);
 
-  const page = clubTimelinePage(rows, cursor, CLUB_PAGE_SIZE);
+  const page = clubTimelinePage(
+    filterByPeriod(rows, parsePeriod(searchParams)),
+    cursor,
+    CLUB_PAGE_SIZE,
+  );
   return NextResponse.json({
     ...page,
     events: catalogueForRows(page.rows, events),

@@ -29,6 +29,7 @@ import type {
   ClubTimelineRow,
 } from "@/lib/riders/club-timeline";
 import { countClubRows } from "@/lib/riders/club-timeline";
+import { isPeriodSet, type Period } from "@/lib/riders/period";
 import { formatMonthDay } from "@/lib/riders/timeline";
 import { cn } from "@/lib/utils";
 import { useDictionary } from "@/components/i18n/dictionary-provider";
@@ -272,6 +273,7 @@ export function ClubTimelineFeed({
   braid,
   compare,
   first,
+  period = {},
 }: {
   /**
    * Present only on `?view=braid`: who has a lane, decided by the page over
@@ -284,6 +286,12 @@ export function ClubTimelineFeed({
    */
   compare?: { palette: string[] };
   first: Page;
+  /**
+   * 時間範圍: the first page is already narrowed by the server; every later
+   * page has to ask the route for the same period, or scrolling would pour
+   * the rest of the club's history in under a filtered top.
+   */
+  period?: Period;
 }) {
   const t = useDictionary();
   const [rows, setRows] = useState<ClubTimelineRow[]>(first.rows);
@@ -308,6 +316,8 @@ export function ClubTimelineFeed({
       if (!from) return null;
       const params = new URLSearchParams({ key: from.key, year: String(from.year) });
       if (from.sortDay) params.set("sortDay", from.sortDay);
+      if (period.from) params.set("from", period.from);
+      if (period.to) params.set("to", period.to);
 
       const response = await fetch(`/api/riders/timeline?${params}`);
       if (!response.ok) return null;
@@ -326,7 +336,7 @@ export function ClubTimelineFeed({
       setCursor(page.nextCursor);
       return page.nextCursor;
     },
-    [],
+    [period.from, period.to],
   );
 
   const loadMore = useCallback(async () => {
@@ -384,7 +394,7 @@ export function ClubTimelineFeed({
   if (rows.length === 0) {
     return (
       <p className="text-muted-foreground" data-testid="club-timeline-empty">
-        {t.clubTimeline.empty}
+        {isPeriodSet(period) ? t.period.empty : t.clubTimeline.empty}
       </p>
     );
   }
