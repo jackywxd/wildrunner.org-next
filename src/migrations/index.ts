@@ -38,6 +38,7 @@ import * as migration_20261014_070000_add_race_category_historical from './20261
 import * as migration_20261014_180000_add_race_catalogue_requests from './20261014_180000_add_race_catalogue_requests';
 import * as migration_20261014_200000_add_race_record_ultrasignup_source from './20261014_200000_add_race_record_ultrasignup_source';
 import * as migration_20261020_200000_add_race_event_geo from './20261020_200000_add_race_event_geo';
+import * as migration_20261216_090000_add_everest_marathon from './20261216_090000_add_everest_marathon';
 
 export const migrations = [
   {
@@ -239,5 +240,10 @@ export const migrations = [
     up: migration_20261020_200000_add_race_event_geo.up,
     down: migration_20261020_200000_add_race_event_geo.down,
     name: '20261020_200000_add_race_event_geo',
+  },
+  {
+    up: migration_20261216_090000_add_everest_marathon.up,
+    down: migration_20261216_090000_add_everest_marathon.down,
+    name: '20261216_090000_add_everest_marathon',
   },
 ];

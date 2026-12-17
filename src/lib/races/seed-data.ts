@@ -8,7 +8,7 @@
  * It exists because migrations are bundled into the Worker, where there is
  * no filesystem to read a CSV from — see that script's header.
  *
- * 106 events, 400 categories.
+ * 107 events, 403 categories.
  */
 
 export type SeedEvent = {
@@ -966,6 +966,15 @@ export const SEED_EVENTS: SeedEvent[] = [
     "nameZh": "紐約馬拉松",
     "series": "marathon",
     "website": "https://www.nyrr.org/tcsnycmarathon"
+  },
+  {
+    "country": "NPL",
+    "key": "other-everest-marathon",
+    "name": "Tenzing Hillary Everest Marathon",
+    "series": "others",
+    "source": "https://www.everestmarathon.com/",
+    "verifiedAt": "2026-12-16",
+    "website": "https://www.everestmarathon.com/"
   }
 ];
 
@@ -5113,5 +5122,35 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     "label": "42K",
     "order": 1,
     "verified": false
+  },
+  {
+    "distanceKm": 70,
+    "eventKey": "other-everest-marathon",
+    "key": "70k",
+    "label": "70K",
+    "order": 1,
+    "source": "https://www.everestmarathon.com/events/utme-70-km",
+    "verified": true,
+    "verifiedAt": "2026-12-16"
+  },
+  {
+    "distanceKm": 42.195,
+    "eventKey": "other-everest-marathon",
+    "key": "42k",
+    "label": "42K",
+    "order": 2,
+    "source": "https://www.everestmarathon.com/events/full-marathon-42km",
+    "verified": true,
+    "verifiedAt": "2026-12-16"
+  },
+  {
+    "distanceKm": 21,
+    "eventKey": "other-everest-marathon",
+    "key": "21k",
+    "label": "21K",
+    "order": 3,
+    "source": "https://www.everestmarathon.com/events/half-marathon-21km",
+    "verified": true,
+    "verifiedAt": "2026-12-16"
   }
 ];
