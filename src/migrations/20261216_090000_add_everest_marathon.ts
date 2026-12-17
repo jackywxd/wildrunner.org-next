@@ -42,6 +42,7 @@ const EVENT = {
   country: 'NPL',
   key: 'other-everest-marathon',
   name: 'Tenzing Hillary Everest Marathon',
+  nameZh: '珠峰馬拉松',
   series: 'others',
   source: 'https://www.everestmarathon.com/',
   verifiedAt: '2026-12-16',
@@ -74,8 +75,8 @@ const CATEGORIES = [
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`INSERT INTO \`race_events\`
-    (\`key\`, \`name\`, \`series\`, \`country\`, \`website\`, \`source\`, \`verified_at\`)
-    VALUES (${EVENT.key}, ${EVENT.name}, ${EVENT.series}, ${EVENT.country},
+    (\`key\`, \`name\`, \`name_zh\`, \`series\`, \`country\`, \`website\`, \`source\`, \`verified_at\`)
+    VALUES (${EVENT.key}, ${EVENT.name}, ${EVENT.nameZh}, ${EVENT.series}, ${EVENT.country},
             ${EVENT.website}, ${EVENT.source}, ${EVENT.verifiedAt})
     ON CONFLICT DO NOTHING;`)
 

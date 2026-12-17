@@ -971,6 +971,7 @@ export const SEED_EVENTS: SeedEvent[] = [
     "country": "NPL",
     "key": "other-everest-marathon",
     "name": "Tenzing Hillary Everest Marathon",
+    "nameZh": "珠峰馬拉松",
     "series": "others",
     "source": "https://www.everestmarathon.com/",
     "verifiedAt": "2026-12-16",
